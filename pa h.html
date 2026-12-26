@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plateforme d'événements — Prototype</title>
+  <meta name="description" content="Liste d'événements, création, vente de billets, calendrier interactif, paiement mockup, SEO." />
+  <meta name="keywords" content="événements, billets, calendrier, musique, conférence, sport, théâtre, patrimoine, organiser, acheter billets" />
+  <meta name="author" content="Ton Nom / Organisateur" />
+  <style>
+    :root{
+      --bg:#e5e9ee;
+      --card:#0b1220;
+      --accent:#e11d48;
+      --muted:#94a3b8;
+      --glass: rgba(255,255,255,0.03);
+      --radius:12px;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#071022 0%, #0b1630 100%);color:#eef2ff;min-height:100vh}
+    
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:46px;height:46px;border-radius:10px;background:linear-gradient(45deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700}
+    nav a{color:var(--muted);text-decoration:none;margin-left:16px}
+    .container{max-width:1100px;margin:28px auto;padding:0 18px}
+    .grid{display:grid;grid-template-columns:1fr 340px;gap:22px}
+    .controls{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+    .search{flex:1}
+    input[type=text],select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:var(--glass);color:inherit}
+    .btn{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;color:rgb(245, 242, 242);cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+    .events{display:grid;grid-template-columns:1fr;gap:14px}
+    .event-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:var(--radius);display:flex;gap:12px;align-items:flex-start}
+    .thumb{width:120px;height:80px;border-radius:10px;background:#16324a;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;overflow:hidden}
+    .thumb img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+    .event-body{flex:1}
+    .meta{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:6px}
+    .title{font-weight:700;margin-bottom:6px}
+    .category{padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.02);font-size:12px}
+    .price{font-weight:700}
+    .featured{border-left:4px solid #f59e0b;padding-left:10px}
+    .sidebar{position:sticky;top:20px}
+    .card{background:var(--card);padding:14px;border-radius:12px}
+    .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+    .day{background:rgba(255,255,255,0.02);padding:8px;border-radius:8px;min-height:70px}
+    .day .num{font-size:13px;color:var(--muted)}
+    .day .ev{display:block;background:#06283a;padding:6px;border-radius:6px;margin-top:6px;font-size:12px}
+    
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.6);z-index:60}
+    .modal.open{display:flex}
+    .modal .dialog{width:680px;max-width:95%;background:linear-gradient(180deg,#071021,#0b172a);padding:18px;border-radius:12px}
+    .row{display:flex;gap:12px}
+    .col{flex:1}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    .ticket{background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:10px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}.sidebar{position:static}}
+    .muted{color:var(--muted)}
+    .small{font-size:13px}
+    a.link{color:#60a5fa;text-decoration:none}
+     header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+      padding: 10px 0;
+    }
+    nav {
+        display: none; /* Caché par défaut en mobile */
+        flex-direction: column;
+        position: absolute;
+        top: 80px;
+        left: 0;
+        width: 100%;
+        background: white;
+        padding: 20px;
+        box-shadow: 0 10px 10px rgba(0,0,0,0.1);
+      }
+      .brand { display: flex; align-items: center; gap: 15px; text-decoration: none; color: inherit; }
+    .brand img { width: 60px; height: 60px; border-radius: 10px; object-fit: cover; }
+
+    nav { display: inline; align-items: center; gap: 20px; }
+    nav a {
+      text-decoration: none;
+      text-align: right;
+       flex-direction: column;
+        position: relative;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    nav a.cta {
+      background: var(--deep);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 50px;
+    }
+
+    nav a.cta:hover { background: var(--accent); transform: translateY(-2px); }
+    .nav-container {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: 1px solid var(--deep);
+      color: var(--deep);
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      --bg: #FFF7F3;
+      --deep: #0f0201;
+      --accent: #C1440A;
+      --warm: #DDA15E;
+      --muted: #0c0404;
+      --white: #ffffff;
+    }
+
+    .lang-btn.active { background: var(--deep); color: white; }
+#mainnav {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      display:inline;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+    }
+ .wek{
+    color: #190604;
+text-decoration: none;
+text-transform: uppercase;
+ }
+ 
+
+/* FOOTER */
+.footer{
+  background:
+    radial-gradient(circle at top, rgba(226, 230, 227, 0.15), rgb(2, 1, 29) 60%),
+    linear-gradient(180deg, #022c1e, #f7f2f2);
+  padding:90px 20px 30px;
+  position:relative;
+  overflow:hidden;
+}
+
+/* GLOW LINE */
+.footer::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:70%;
+  height:2px;
+  background:linear-gradient(90deg, transparent, #0e034b, rgb(135, 207, 135));
+}
+
+/* CONTAINER */
+.footer-container{
+  max-width:1300px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:50px;
+}
+
+/* BRAND */
+.footer-brand p{
+  color:#9ca3af;
+  line-height:1.7;
+  margin-top:15px;
+  font-size:15px;
+}
+
+/* TITLES */
+.footer-section h3{
+  font-size:18px;
+  margin-bottom:18px;
+  position:relative;
+}
+
+.footer-section h3::after{
+  content:"";
+  width:50px;
+  height:3px;
+  background:#22c55e;
+  display:block;
+  margin-top:7px;
+  border-radius:6px;
+  box-shadow:0 0 10px #22c55e;
+}
+
+/* LINKS */
+.footer-section ul{
+  list-style:none;
+  padding:0;
+}
+
+.footer-section ul li{
+  margin-bottom:12px;
+}
+
+.footer-section ul li a{
+  color:#d1d5db;
+  text-decoration:none;
+  transition:0.3s;
+}
+
+.footer-section ul li a:hover{
+  color:#22c55e;
+  padding-left:8px;
+}
+
+/* APP */
+.app-links img{
+  width:155px;
+  margin-top:14px;
+  margin-right:12px;
+  transition:0.35s;
+  filter:drop-shadow(0 0 8px rgba(34,197,94,0.3));
+}
+
+.app-links img:hover{
+  transform:scale(1.08);
+}
+
+/* SOCIAL */
+.social-icons a{
+  font-size:22px;
+  margin-right:16px;
+  color:#e5e7eb;
+  transition:0.35s;
+}
+
+.social-icons a:hover{
+  color:#22c55e;
+  transform:translateY(-6px);
+}
+
+/* NEWSLETTER */
+.newsletter input{
+  width:100%;
+  padding:12px;
+  margin-top:15px;
+  border:none;
+  outline:none;
+  border-radius:6px;
+  background:#020617;
+  color:#fff;
+}
+
+.newsletter button{
+  margin-top:10px;
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:6px;
+  background:#22c55e;
+  color:#000;
+  font-weight:600;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.newsletter button:hover{
+  background:#16a34a;
+}
+
+/* LOGOS */
+.partner-logos img{
+  width:65px;
+  margin-top:15px;
+  margin-right:15px;
+  opacity:0.8;
+  transition:0.4s;
+  filter:grayscale(100%);
+}
+
+.partner-logos img:hover{
+  opacity:1;
+  filter:grayscale(0%);
+  transform:scale(1.15);
+}
+
+/* DIVIDER */
+.footer-divider{
+  margin:60px auto 25px;
+  width:80%;
+  height:1px;
+  background:linear-gradient(90deg, transparent, #22c55e, transparent);
+}
+
+/* BOTTOM */
+.footer-bottom{
+  text-align:center;
+  font-size:14px;
+  color:#9ca3af;
+}
+
+/* ANIMATION */
+.footer{
+  animation:fadeUp 1.2s ease;
+}
+
+@keyframes fadeUp{
+  from{
+    opacity:0;
+    transform:translateY(60px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand">
+        <img src="c:\Users\p\Downloads\Black & Grey Elegant Typography Monogram Initials Logo.png" alt="Logo">
+        <div>
+          <div style="font-weight:700; font-size: 19px;color: #600701;">ROYAL EVENTS</div>
+          <div style="font-size:10px; color: #b5261b; text-transform: uppercase;">Management Portal</div>
+        </div>
+      </a>
+
+      <div class="menu-toggle" onclick="toggleMenu()">
+        <i class="fas fa-bars"></i>
+      </div>
+
+      
+        <a class="wek" data-fr="accueil" data-en="home" href="p10.html">accueil</a>
+        <a class="wek" data-fr="Apropos" data-en="About" href="pa k.html">Apropos</a>
+        <a class="wek" data-fr="contact&ticket"s data-en="contact&ticket" href="pa h.html">contact&ticket</a>
+
+        
+    
+        <div class="lang-switcher">
+          <button onclick="setLang('fr')" class="lang-btn active">FR</button>
+          <button onclick="setLang('en')" class="lang-btn">EN</button>
+        </div>
+      
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <section>
+        <div class="controls">
+          <div class="search">
+            <input type="text" id="search" placeholder="Rechercher un événement, mot-clé, lieu..." />
+          </div>
+          <select id="categoryFilter">
+            <option value="all">Toutes catégories</option>
+            <option value="Musique">Musique</option>
+            <option value="Sport">Sport</option>
+            <option value="Théâtre">Théâtre</option>
+            <option value="Patrimoine">Patrimoine</option>
+          </select>
+          <select id="sortBy">
+            <option value="soon">Prochaines</option>
+            <option value="priceAsc">Prix ↑</option>
+            <option value="priceDesc">Prix ↓</option>
+          </select>
+          <button class="btn" id="newEventBtn">Créer</button>
+        </div>
+
+        <div class="events" id="eventsList"></div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="card">
+          <h3 style="margin:0">Calendrier</h3>
+          <div id="calendar" class="calendar" aria-label="Calendrier des événements"></div>
+          <div style="margin-top:10px;font-size:13px;color:var(--muted)">Clique sur un jour pour voir les événements.</div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4 style="margin:0">Événement en vedette</h4>
+          <div style="margin-top:10px" id="featured"></div>
+        </div>
+      </aside>
+    </div>
+
+    <section id="create" style="margin-top:22px">
+      <div class="card">
+        <h3>Créer / éditer un événement (prototype)</h3>
+        <form id="createForm">
+          <div class="row" style="margin-top:8px">
+            <div class="col">
+              <label>Titre</label>
+              <input type="text" id="e_title" required />
+            </div>
+            <div class="col">
+              <label>Catégorie</label>
+              <select id="e_cat">
+                <option>Musique</option>
+                <option>Sport</option>
+                <option>Théâtre</option>
+                <option>Patrimoine</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <label>Description</label>
+            <textarea id="e_desc" rows="3" style="width:100%;padding:10px;border-radius:8px;background:var(--glass);border:1px solid rgba(255,255,255,0.03)"></textarea>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <div class="col">
+              <label>Date & Heure</label>
+              <input type="datetime-local" id="e_date" />
+            </div>
+            <div class="col">
+              <label>Lieu (adresse)</label>
+              <input type="text" id="e_place" placeholder="Ex: Théâtre Mohamed V, Casablanca" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <div class="col">
+              <label>Prix (MAD)</label>
+              <input type="number" id="e_price" value="0" />
+            </div>
+            <div class="col">
+              <label>Capacité</label>
+              <input type="number" id="e_capacity" value="100" />
+            </div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:10px;justify-content:flex-end">
+            <button type="submit" class="btn">Publier</button>
+            <button type="button" class="btn ghost" id="resetForm">Réinitialiser</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+  <div class="footer-container">
+
+    <!-- BRAND -->
+    <div class="footer-section footer-brand">
+      <h3>ELECTRONIC EVENTS</h3>
+      <p>
+        Plateforme de billetterie et d’événements électroniques.
+        Découvrez, réservez et vivez les meilleurs events au Maroc.
+      </p>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="footer-section">
+      <h3>À propos</h3>
+      <ul>
+        <li><a href="#">Qui sommes-nous ?</a></li>
+        <li><a href="#">Centre d'aide</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Contactez-nous</a></li>
+      </ul>
+    </div>
+
+    <!-- LINKS -->
+    <div class="footer-section">
+      <h3>Liens utiles</h3>
+      <ul>
+        <li><a href="#">S’identifier</a></li>
+        <li><a href="#">S'inscrire</a></li>
+        <li><a href="#">Politique de confidentialité</a></li>
+        <li><a href="#">Termes et conditions</a></li>
+      </ul>
+    </div>
+
+    <!-- APP -->
+    <div class="footer-section">
+      <h3>Application mobile</h3>
+      <div class="app-links">
+        <img src="c:\Users\p\Downloads\WhatsApp Image 2025-12-25 at 18.43.23.jpeg
+" alt="Apple Store">
+        
+      </div>
+
+      <div class="newsletter">
+        <input type="email" placeholder="Votre email">
+        <button>S’abonner</button>
+      </div>
+    </div>
+
+    <!-- SOCIAL -->
+    <div class="footer-section">
+      <h3>Suivez-nous</h3>
+      <div class="social-icons">
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-youtube"></i></a>
+      </div>
+
+      <h3 style="margin-top:25px;">Partenaires</h3>
+      <div class="partner-logos">
+        <img src="c:\Users\p\Downloads\WhatsApp Image 2025-12-25 at 18.43.23 (1).jpeg" alt="Events">
+        <img src="c:\Users\p\Downloads\WhatsApp Image 2025-12-25 at 18.43.24.jpeg" alt="CMI">
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer-divider"></div>
+
+  <div class="footer-bottom">
+    © 2025–2026, ELECTRONIC EVENTS. All rights reserved.
+  </div>
+</footer>
+
+
+  <!-- Modal: event detail + buy tickets -->
+  <div class="modal" id="modal">
+    <div class="dialog">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 id="m_title">Titre événement</h3>
+        <button class="btn ghost" id="closeModal">Fermer</button>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:10px">
+        <div style="width:260px">
+          <div class="thumb" id="m_thumb"><img src="" alt="Image événement"></div>
+          <div style="margin-top:10px;font-size:13px;color:var(--muted)" id="m_cat">Catégorie</div>
+          <div style="margin-top:8px" id="m_place">Lieu</div>
+          <div style="margin-top:6px" id="m_date">Date</div>
+          <div style="margin-top:6px;font-weight:700" id="m_price">Prix</div>
+        </div>
+        <div style="flex:1">
+          <div id="m_desc" class="small muted">Description</div>
+          <div style="margin-top:10px">
+            <label>Quantité</label>
+            <input type="number" id="ticket_qty" value="1" min="1" style="width:80px;padding:8px;border-radius:8px;background:var(--glass);border:1px solid rgba(255,255,255,0.03)" />
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button class="btn" id="buyBtn">Payer (mock)</button>
+            <button class="btn ghost" id="waitlistBtn">S'inscrire à la liste d'attente</button>
+          </div>
+          <div id="mapHolder" style="margin-top:12px">
+            <label style="font-size:13px;color:var(--muted)">Carte</label>
+            <div style="margin-top:8px;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.03)">
+              <iframe id="gmap" width="100%" height="160" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="purchaseResult" style="margin-top:12px;display:none">
+        <div class="ticket" id="ticketBlock">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:700" id="t_event">Événement</div>
+              <div class="small muted" id="t_date">Date</div>
+            </div>
+            <div style="text-align:right">
+              <div class="small muted">Billet électronique</div>
+              <div id="t_id" style="font-weight:700">#T_00123</div>
+            </div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:12px;align-items:center">
+            <canvas id="qr" width="140" height="140" style="background:#fff;border-radius:8px"></canvas>
+            <div class="small muted">Un QR-code fictif ici (exemple).</div>
+          </div>
+          <div style="margin-top:8px;text-align:right"><button class="btn" id="downloadTicket">Télécharger</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const events = [
+      {id:1,title:"Festival Musique — Marrakech",desc:"Concerts live et ambiance marocaine.",date:"2025-12-20T20:00",place:"Jemaa el-Fna, Marrakech",price:120,category:"Musique",capacity:500,booked:120,featured:true,images:["https://mylittlekech.com/wp-content/uploads/2019/09/oasis-festival-2019-700x450.jpg"]},
+      {id:2,title:"le tennis à Rabat",desc:"match de tennis en direct et ambiance sportive a rabat.",date:"2025-12-22T08:00",place:"Boulevard Mohamed V, Rabat",price:50,category:"Sport",capacity:1000,booked:50,featured:false,images:["data:image/jpeg;base64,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","https://picsum.photos/id/1022/300/200"]},
+      {id:3,title:"Théâtre Casablanca",desc:"Pièce dramatique contemporaine.",date:"2025-12-25T19:00",place:"Théâtre Mohamed V, Casablanca",price:80,category:"Théâtre",capacity:300,booked:0,featured:false,images:["https://www.casa-amenagement.ma/uploads/gallery/grand-theatre-de-casablanca/Salle%20de%20spectacle%20de%201800%20places.jpg"]},
+      {id:4,title:"Patrimoine Fès",desc:"Visite guidée des monuments historiques.",date:"2025-12-28T10:00",place:"Médina de Fès, Fès",price:30,category:"Patrimoine",capacity:200,booked:0,featured:true,images:["https://moroccodreamsafari.com/wp-content/uploads/2025/01/Peut-on-visiter-Fes-en-toute-securite-915x609.jpg"]}
+    ];
+
+    const eventsList = document.getElementById('eventsList');
+    const featuredHolder = document.getElementById('featured');
+    const modal = document.getElementById('modal');
+    let currentEvent = null;
+
+    function goFormatDate(iso){const d=new Date(iso);return d.toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'})}
+
+    function renderList(filterText='',cat='all',sort='soon'){
+      let arr = events.filter(e=> e.title.toLowerCase().includes(filterText.toLowerCase()) || e.desc.toLowerCase().includes(filterText.toLowerCase()) );
+      if(cat!=='all') arr=arr.filter(e=> e.category===cat);
+      if(sort==='priceAsc') arr.sort((a,b)=>a.price-b.price);
+      else if(sort==='priceDesc') arr.sort((a,b)=>b.price-a.price);
+      else arr.sort((a,b)=> new Date(a.date)-new Date(b.date));
+      eventsList.innerHTML='';
+      arr.forEach(e=>{
+        const soldOut = e.booked>=e.capacity;
+        const div = document.createElement('div');div.className='event-card'+(e.featured?' featured':'');
+        div.innerHTML = `
+          <div class="thumb"><img src="${e.images[0]}" alt="${e.title}"></div>
+          <div class="event-body">
+            <div class="meta"><span class="small muted">${goFormatDate(e.date)}</span><span class="category">${e.category}</span></div>
+            <div class="title">${e.title}</div>
+            <div class="small muted">${e.desc}</div>
+            <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">
+              <div class="small muted">Organisateur: <a class="link" href="#">Organisateur X</a></div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <div class="price">${e.price>0? e.price+' MAD':'Gratuit'}</div>
+                <button class="btn" data-id="${e.id}">${soldOut? 'Complet':'Détails / Billets'}</button>
+              </div>
+            </div>
+          </div>
+        `;
+        eventsList.appendChild(div);
+      });
+
+      const feat = events.find(x=>x.featured) || events[0];
+      featuredHolder.innerHTML = `<div style="padding:8px;border-radius:8px;background:linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02))"><div style="font-weight:700">${feat.title}</div><div class="small muted">${goFormatDate(feat.date)} · ${feat.place}</div><div style="margin-top:8px" class="small muted">${feat.desc}</div></div>`;
+    }
+
+    renderList();
+
+    document.getElementById('search').addEventListener('input',e=>renderList(e.target.value,document.getElementById('categoryFilter').value,document.getElementById('sortBy').value));
+    document.getElementById('categoryFilter').addEventListener('change',e=>renderList(document.getElementById('search').value,e.target.value,document.getElementById('sortBy').value));
+    document.getElementById('sortBy').addEventListener('change',e=>renderList(document.getElementById('search').value,document.getElementById('categoryFilter').value,e.target.value));
+
+    document.addEventListener('click',e=>{
+      if(e.target.matches('.event-card .btn') || e.target.matches('.event-card .btn *')){
+        const id = e.target.closest('.btn').dataset.id;
+        openEventDetail(parseInt(id));
+      }
+    });
+    document.getElementById('closeModal').addEventListener('click',()=>{modal.classList.remove('open');document.getElementById('purchaseResult').style.display='none';});
+
+    function openEventDetail(id){
+      const ev = events.find(x=>x.id===id); if(!ev) return;
+      currentEvent = ev;
+      document.getElementById('m_title').textContent = ev.title;
+      document.getElementById('m_cat').textContent = ev.category;
+      document.getElementById('m_place').textContent = ev.place;
+      document.getElementById('m_date').textContent = goFormatDate(ev.date);
+      document.getElementById('m_price').textContent = ev.price>0? ev.price+' MAD':'Gratuit';
+      document.getElementById('m_desc').textContent = ev.desc;
+      document.getElementById('ticket_qty').value = 1;
+      document.getElementById('m_thumb').innerHTML = `<img src="${ev.images[0]}" alt="${ev.title}">`;
+      const gmap = document.getElementById('gmap');
+      gmap.src = `https://www.google.com/maps?q=${encodeURIComponent(ev.place)}&output=embed`;
+      modal.classList.add('open');
+    }
+
+    document.getElementById('buyBtn').addEventListener('click',()=>{
+      if(!currentEvent) return;
+      const qty = parseInt(document.getElementById('ticket_qty').value) || 1;
+      if(currentEvent.booked + qty > currentEvent.capacity){alert('Plus assez de place. Utilisez la liste d\'attente.');return;}
+      currentEvent.booked += qty;
+      showTicket(currentEvent,qty);
+      renderList(document.getElementById('search').value,document.getElementById('categoryFilter').value,document.getElementById('sortBy').value);
+    });
+
+    function showTicket(ev,qty){
+      document.getElementById('purchaseResult').style.display='block';
+      document.getElementById('t_event').textContent = ev.title + (qty>1? ` (x${qty})`: '');
+      document.getElementById('t_date').textContent = goFormatDate(ev.date);
+      const id = 'T_'+Math.random().toString(36).slice(2,9).toUpperCase();
+      document.getElementById('t_id').textContent = id;
+      const canvas = document.getElementById('qr');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle = '#000'; ctx.font = '10px monospace';
+      for(let i=0;i<8;i++){for(let j=0;j<8;j++){if(Math.random()>0.5) ctx.fillRect(10+i*15,10+j*15,10,10);}}
+      ctx.fillStyle='#000';ctx.fillText(id,8,132);
+      document.getElementById('downloadTicket').onclick = ()=>{
+        const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download = id+'_ticket.png';a.click();
+      }
+    }
+
+    document.getElementById('waitlistBtn').addEventListener('click',()=>{
+      const email = prompt('Entrez votre email pour la liste d\'attente:');
+      if(!email) return alert('Email requis.');
+      alert('Merci — vous êtes ajouté à la liste d\'attente. Nous vous contacterons si des places se libèrent.');
+    });
+
+    document.getElementById('createForm').addEventListener('submit',e=>{
+      e.preventDefault();
+      const newEv = {
+        id: Date.now(),
+        title: document.getElementById('e_title').value || 'Nouvel événement',
+        desc: document.getElementById('e_desc').value || '',
+        date: document.getElementById('e_date').value || new Date().toISOString(),
+        place: document.getElementById('e_place').value || '',
+        price: Number(document.getElementById('e_price').value)||0,
+        category: document.getElementById('e_cat').value||'Autre',
+        capacity: Number(document.getElementById('e_capacity').value)||100,
+        booked:0,
+        featured:false,
+        images:["https://picsum.photos/300/200?random="+Date.now()]
+      };
+      events.push(newEv);
+      renderList();
+      alert('Événement créé (prototype). Il apparaitra dans la liste.');
+      document.getElementById('createForm').reset();
+    });
+    document.getElementById('resetForm').addEventListener('click',()=>document.getElementById('createForm').reset());
+
+    function renderCalendar(){
+      const cal = document.getElementById('calendar');cal.innerHTML='';
+      const days = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+      days.forEach(d=>{const h = document.createElement('div');h.className='day';h.innerHTML=`<div class="num" style="font-weight:700">${d}</div>`;cal.appendChild(h);});
+      events.slice(0,7).forEach(ev=>{const d = new Date(ev.date).getDate();const node = document.createElement('div');node.className='day';node.innerHTML = `<div class="num">${d}</div><span class="ev">${ev.title}</span>`;cal.appendChild(node);});
+    }
+    renderCalendar();
+
+    document.getElementById('newEventBtn').addEventListener('click',()=>{document.getElementById('e_title').focus();window.location.hash='create';});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){modal.classList.remove('open');document.getElementById('purchaseResult').style.display='none';}});
+  </script>
+</body>
+</html>

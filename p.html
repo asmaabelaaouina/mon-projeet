@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="keywords" content="evenement,evenement au maroc,marrakech,festival"/>
+  <meta mame="auther" content="group"/>
+  <title>Cahier des Charges — Marrakech Events</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg: #1d173e;
+      --deep: #140504;
+      --accent: #C1440A;
+      --warm: #DDA15E;
+      --muted: #140e0d;
+      --white: #ffffff;
+      --radius: 14px;
+      --maxw: 1200px;
+    }
+
+    * { box-sizing: border-box; transition: all 0.3s ease; }
+    
+    body {
+      margin: 0;
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(180deg, #fbfafa 0%, #FFF2EA 50%, #f8f7f6 100%);
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* HEADER & NAV */
+    header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+      padding: 10px 0;
+      background-attachment:fixed;
+    }
+
+    .nav-container {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 15px; text-decoration: none; color: inherit; }
+    .brand img { width: 60px; height: 60px; border-radius: 10px; object-fit: cover; }
+
+    nav { display: flex; align-items: center; gap: 20px; }
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    nav a:hover { color: var(--accent); }
+    
+    nav a.cta {
+      background: var(--deep);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 50px;
+    }
+
+    nav a.cta:hover { background: var(--accent); transform: translateY(-2px); }
+
+    /* Menu Mobile */
+    .menu-toggle { display: none; font-size: 24px; cursor: pointer; color: var(--deep); }
+
+    @media (max-width: 850px) {
+      .menu-toggle { display: block; }
+      nav {
+        display: none; /* Caché par défaut en mobile */
+        flex-direction: column;
+        position: absolute;
+        top: 80px;
+        left: 0;
+        width: 100%;
+        background: white;
+        padding: 20px;
+        box-shadow: 0 10px 10px rgba(0,0,0,0.1);
+      }
+      nav.active { display: flex; }
+    }
+
+    /* SECTION STYLES */
+    .container { max-width: var(--maxw); margin: 0 auto; padding: 40px 20px; }
+    
+    section { 
+      background: white; 
+      padding: 40px; 
+      border-radius: var(--radius); 
+      margin-bottom: 40px; 
+      box-shadow: 0 10px 30px rgba(124, 10, 2, 0.05); 
+    }
+
+    h1, h2, h3 { font-family: 'Playfair Display', serif; color: var(--deep);font-size: medium;}
+    
+    .hero { display: block;max-width: 100%; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin-bottom: 60px; }
+    @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
+
+    .hero-right  { width: 100%; 
+      height: 100vh;
+      color:white;
+      font-size: large;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: url(WhatsApp\ Image\ 2025-12-25\ at\ 22.38.11.jpeg);
+    background-repeat: repeat-x;
+    border-radius: 10px;
+    max-width: 100%;
+
+    }
+
+    /* EVENT CARDS */
+    .events-container {
+            display:flex;
+            flex-wrap:wrap;
+            justify-content:center;
+            gap:20px;
+            padding:20px;
+           
+        }
+        .event-card {
+            background:white;
+            border-radius:10px;
+            box-shadow:0 4px 8px rgba(0,0,0,0.2);
+            width:250px;
+            overflow:hidden;
+            cursor:pointer;
+            transition:transform 0.2s;
+           
+        }
+        .event-card:hover { transform: scale(1.05); }
+        .event-card img { width:100%; height:150px; object-fit:cover; }
+        .event-card h3 { padding:10px; color:#2c3e50; }
+        .event-card p { padding:0 10px 10px; color:#7f8c8d; }
+
+    .lang-btn {
+      background: transparent;
+      border: 1px solid var(--deep);
+      color: var(--deep);
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .lang-btn.active { background: var(--deep); color: white; }
+
+  
+
+
+    .lang-btn {
+      background: transparent;
+      border: 1px solid var(--deep);
+      color: var(--deep);
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .lang-btn.active { background: var(--deep); color: white; }
+
+   
+
+/* FOOTER */
+.footer{
+  background:
+    radial-gradient(circle at top, rgba(232, 237, 233, 0.15), rgb(2, 1, 29) 60%),
+    linear-gradient(180deg, #f2f6f5, #fdfcfc);
+  padding:90px 20px 30px;
+  position:relative;
+  overflow:hidden;
+}
+
+/* GLOW LINE */
+.footer::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:70%;
+  height:2px;
+  background:linear-gradient(20deg, transparent, #edecf1, rgb(194, 225, 16));
+}
+
+/* CONTAINER */
+.footer-container{
+  max-width:1300px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:50px;
+}
+
+/* BRAND */
+.footer-brand p{
+  color:#9ca3af;
+  line-height:1.7;
+  margin-top:15px;
+  font-size:15px;
+}
+
+/* TITLES */
+.footer-section h3{
+  font-size:18px;
+  margin-bottom:18px;
+  position:relative;
+}
+
+.footer-section h3::after{
+  content:"";
+  width:50px;
+  height:3px;
+  background:#22c55e;
+  display:block;
+  margin-top:7px;
+  border-radius:6px;
+  box-shadow:0 0 10px #22c55e;
+}
+
+/* LINKS */
+.footer-section ul{
+  list-style:none;
+  padding:0;
+}
+
+.footer-section ul li{
+  margin-bottom:12px;
+}
+
+.footer-section ul li a{
+  color:#d1d5db;
+  text-decoration:none;
+  transition:0.3s;
+}
+
+.footer-section ul li a:hover{
+  color:#22c55e;
+  padding-left:8px;
+}
+
+/* APP */
+.app-links img{
+  width:155px;
+  margin-top:14px;
+  margin-right:12px;
+  transition:0.35s;
+  filter:drop-shadow(0 0 8px rgba(34,197,94,0.3));
+}
+
+.app-links img:hover{
+  transform:scale(1.08);
+}
+
+/* SOCIAL */
+.social-icons a{
+  font-size:22px;
+  margin-right:16px;
+  color:#e5e7eb;
+  transition:0.35s;
+}
+
+.social-icons a:hover{
+  color:#22c55e;
+  transform:translateY(-6px);
+}
+
+/* NEWSLETTER */
+.newsletter input{
+  width:100%;
+  padding:12px;
+  margin-top:15px;
+  border:none;
+  outline:none;
+  border-radius:6px;
+  background:#020617;
+  color:#fff;
+}
+
+.newsletter button{
+  margin-top:10px;
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:6px;
+  background:#22c55e;
+  color:#d2d1db;
+  font-weight:600;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.newsletter button:hover{
+  background:#16a34a;
+}
+
+/* LOGOS */
+.partner-logos img{
+  width:65px;
+  margin-top:15px;
+  margin-right:15px;
+  opacity:0.8;
+  transition:0.4s;
+  filter:grayscale(100%);
+}
+
+.partner-logos img:hover{
+  opacity:1;
+  filter:grayscale(0%);
+  transform:scale(1.15);
+}
+
+/* DIVIDER */
+.footer-divider{
+  margin:60px auto 25px;
+  width:80%;
+  height:1px;
+  background:linear-gradient(90deg, transparent, #2ceb7c, transparent);
+}
+
+/* BOTTOM */
+.footer-bottom{
+  text-align:center;
+  font-size:14px;
+  color:#9ca3af;
+}
+
+/* ANIMATION */
+.footer{
+  animation:fadeUp 1.2s ease;
+}
+
+@keyframes fadeUp{
+  from{
+    opacity:0;
+    transform:translateY(60px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+</style>
+</head>
+
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand">
+        <img src="c:\Users\p\Downloads\Black & Grey Elegant Typography Monogram Initials Logo.png" alt="Logo">
+        <div>
+          <div style="font-weight:700; font-size: 19px;">ROYAL EVENTS</div>
+          <div style="font-size:10px; color:var(--accent); text-transform: uppercase;">Management Portal</div>
+        </div>
+      </a>
+
+      <div class="menu-toggle" onclick="toggleMenu()">
+        <i class="fas fa-bars"></i>
+      </div>
+
+      <nav id="mainNav">
+        <a data-fr="accueil" data-en="home" href="p10.html">accueil</a>
+        <a data-fr="Apropos" data-en="About" href="pa k.html">Apropos</a>
+        <a data-fr=" event&ticket" data-en="contact&tickets" href="pa h.html">event&ticket</a>
+
+   <a data-fr="contact" data-en="contact" href="c.html">contact</a>
+        
+        <div class="lang-switcher">
+          <button onclick="setLang('fr')" class="lang-btn active">FR</button>
+          <button onclick="setLang('en')" class="lang-btn">EN</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="hero">
+       <div class="hero-right">
+        <h1 style="color: white ;font-size:xx-large; font-family: sans-serif;">Bien Vennez Au Site ROYAL EVENTS</h1>
+      </div>
+      <div class="hero-left">
+        <h1 data-fr=" Royal Events au
+
+Maroc" data-en="Royal Events in
+
+Morocco">
+            Royal Events au
+
+Maroc
+        </h1>
+        <p data-fr=" Plateforme de billetterie et d’événements électroniques.
+        Découvrez, réservez et vivez les meilleurs events au Maroc. vous cherchez des activités à Maroc? Découvrez nos meilleurs événements du moment et réservez vos billets de concerts, salons et festivals en ligne.
+        " data-en="Ticketing and online event platform.
+
+Discover, book, and experience the best events in Morocco. Looking for things to do in Morocco? Discover our top events right now and book your tickets for concerts, fairs, and festivals online.">
+           Plateforme de billetterie et d’événements électroniques.
+        Découvrez, réservez et vivez les meilleurs events au Maroc. <br>vous cherchez des activités à Maroc? Découvrez nos meilleurs événements du moment et réservez vos billets de concerts, salons et festivals en ligne.
+        </p>
+     
+    </main>
+
+     <section id="features">
+      <div class="events-container">
+        <div class="event-card" data-event="1" data-city="Marrakech" data-title-fr="Musique à Marrakech" data-title-en="Music in Marrakech">
+            <img src="c:\Users\p\Downloads\WhatsApp Image 2025-12-25 at 21.01.27.jpeg" alt="music">
+            <h3>musique a marrakech</h3>
+        </div>
+        <div class="event-card" data-event="2" data-city="Rabat" data-title-fr="Sport à Rabat" data-title-en="Sport in Rabat">
+            <img src="c:\Users\p\Downloads\WhatsApp Image 2025-12-25 at 20.58.36.jpeg" alt="Sport Rabat">
+            <h3>Sport à Rabat</h3>
+            
+        </div>
+        <div class="event-card" data-event="3" data-city="Casablanca" data-title-fr="Théâtre à Casablanca" data-title-en="Theater in Casablanca">
+            <img src="c:\Users\p\Downloads\WhatsApp Image 2025-12-25 at 21.02.15.jpeg" alt="Théâtre Casablanca">
+            <h3>Théâtre à Casablanca</h3>
+            
+        </div>
+        <div class="event-card" data-event="4" data-city="Fès" data-title-fr="Patrimoine à Fès" data-title-en="Heritage in Fes">
+            <img src="c:\Users\p\Downloads\WhatsApp Image 2025-12-25 at 21.01.42.jpeg" alt="Patrimoine Fès">
+            <h3>Patrimoine à Fès</h3>
+            
+        </div>
+    </div>
+    </section>
+
+    
+  </div>
+
+  <footer class="footer">
+  <div class="footer-container">
+
+    <!-- BRAND -->
+    <div class="footer-section footer-brand">
+      <h3>ELECTRONIC EVENTS</h3>
+      <p>
+        Plateforme de billetterie et d’événements électroniques.
+        Découvrez, réservez et vivez les meilleurs events au Maroc.
+      </p>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="footer-section">
+      <h3>À propos</h3>
+      <ul>
+        <li><a href="#">Qui sommes-nous ?</a></li>
+        <li><a href="#">Centre d'aide</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Contactez-nous</a></li>
+      </ul>
+    </div>
+
+    <!-- LINKS -->
+    <div class="footer-section">
+      <h3>Liens utiles</h3>
+      <ul>
+        <li><a href="#">S’identifier</a></li>
+        <li><a href="#">S'inscrire</a></li>
+        <li><a href="#">Politique de confidentialité</a></li>
+        <li><a href="#">Termes et conditions</a></li>
+      </ul>
+    </div>
+
+    <!-- APP -->
+    <div class="footer-section">
+      <h3>Application mobile</h3>
+      <div class="app-links">
+        <img src="c:\Users\p\Downloads\WhatsApp Image 2025-12-25 at 18.43.23.jpeg" alt="Apple Store">
+        
+      </div>
+
+      <div class="newsletter">
+        <input type="email" placeholder="Votre email">
+        <button>S’abonner</button>
+      </div>
+    </div>
+
+    <!-- SOCIAL -->
+    <div class="footer-section">
+      <h3>Suivez-nous</h3>
+      <div class="social-icons">
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-youtube"></i></a>
+      </div>
+
+      <h3 style="margin-top:25px;">Partenaires</h3>
+      <div class="partner-logos">
+        <img src="c:\Users\p\Downloads\WhatsApp Image 2025-12-25 at 18.43.23 (1).jpeg" alt="Events">
+        <img src="
+        c:\Users\p\Downloads\WhatsApp Image 2025-12-25 at 18.43.24.jpeg" alt="CMI">
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer-divider"></div>
+
+  <div class="footer-bottom">
+    © 2025–2026, ELECTRONIC EVENTS. All rights reserved.
+  </div>
+</footer>
+
+</body>
+</html>
+
+  <script>
+    // Menu mobile toggle
+    function toggleMenu() {
+      const nav = document.getElementById('mainNav');
+      nav.classList.toggle('active');
+    }
+
+    // Gestion des langues
+    function setLang(lang){
+      document.querySelectorAll('[data-fr]').forEach(el => {
+        el.textContent = (lang === 'fr') ? el.dataset.fr : el.dataset.en;
+      });
+      
+      // Update buttons style
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if(btn.textContent.toLowerCase() === lang) btn.classList.add('active');
+      });
+
+      // Fermer le menu mobile après sélection
+      document.getElementById('mainNav').classList.remove('active');
+    }
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>
